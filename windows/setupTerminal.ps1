@@ -12,7 +12,7 @@ Add-Content -Path $PROFILE.CurrentUserAllHosts -Value $userProfileLine -ErrorAct
 winget install Neovim.Neovim --silent --accept-source-agreements --accept-package-agreements
 
 ## Install Oh-My-Posh
-Install-Module posh-git -Scope CurrentUser -Force -AllowClobber
+winget install JanDeDobbeleer.OhMyPosh -s winget
 
 ## Install Terminal Icons
 Install-Module -Name Terminal-Icons -Repository PSGallery -Force -AllowClobber
