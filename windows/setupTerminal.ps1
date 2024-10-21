@@ -1,5 +1,5 @@
 # Copy the config to home directory
-Copy-Item -Path ".\powershell" -Destination $HOME\.config -Recurse
+Copy-Item -Path ".\.config" -Destination $HOME\.config -Recurse
 
 # Setup Profile 
 $userProfileLine = 'Import-Module "$env:USERPROFILE\.config\powershell\user_profile.ps1"'
