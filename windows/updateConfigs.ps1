@@ -33,8 +33,8 @@ if ($destExists) {
 }
 
 # Handle the different scenarios
-if (-not $destExists -and -not $isSymlink) {
-    Write-Host "Destination file not found. Creating symlink from $sourceFile to $destFile..."
+if (-not $destExists -or ($destExists -and -not $isSymlink)) {
+    Write-Host "Destination file not found or not a symlink. Creating symlink from $sourceFile to $destFile..."
     try {
         New-Item -ItemType SymbolicLink -Path $destFile -Target $sourceFile -Force
         Write-Host "Symlink created successfully!"
