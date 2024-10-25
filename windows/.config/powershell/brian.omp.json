@@ -6,35 +6,68 @@
       "newline": true,
       "segments": [
         {
-          "foreground": "#ffbebc",
-          "leading_diamond": "<#ff70a6> \ue200 </>",
+          "background": "#0c7bbb",
+          "foreground": "#ffffff",
+          "leading_diamond": "\u256d\u2500\ue0b2",
           "properties": {
-            "display_host": true
+            "alpine": "\uf300",
+            "arch": "\uf303",
+            "centos": "\uf304",
+            "debian": "\uf306",
+            "elementary": "\uf309",
+            "fedora": "\uf30a",
+            "gentoo": "\uf30d",
+            "linux": "\ue712",
+            "macos": "\ue711",
+            "manjaro": "\uf312",
+            "mint": "\uf30f",
+            "opensuse": "\uf314",
+            "raspbian": "\uf315",
+            "ubuntu": "\uf31c",
+            "windows": "\ue70f"
           },
           "style": "diamond",
-          "template": "{{ .UserName }} <#ffffff>on</>",
-          "type": "session"
+          "template": " {{ if .WSL }}\ue712 on {{ end }}{{ .Icon }}  ",
+          "type": "os"
         },
         {
-          "foreground": "#bc93ff",
-          "properties": {
-            "time_format": "Monday <#ffffff>at</> 3:04 PM"
-          },
+          "background": "#DA627D",
+          "foreground": "#ffffff",
+          "powerline_symbol": "\ue0b0",
           "style": "diamond",
-          "template": " {{ .CurrentDate | date .Format }} ",
-          "type": "time"
+          "template": " 🏠  ",
+          "type": "text"
         },
         {
-          "foreground": "#ee79d1",
+          "background": "#8a62da",
+          "foreground": "#ffffff",
+          "powerline_symbol": "\ue0b0",
           "properties": {
-            "branch_icon": "\ue725 ",
+            "style": "folder"
+          },
+          "style": "powerline",
+          "template": " {{ .Path }} ",
+          "type": "path"
+        },
+        {
+          "background": "#191f48",
+          "foreground": "#43CCEA",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}#FF9248{{ end }}",
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}#ff4500{{ end }}",
+            "{{ if gt .Ahead 0 }}#B388FF{{ end }}",
+            "{{ if gt .Behind 0 }}#B388FF{{ end }}"
+          ],
+          "properties": {
+            "branch_max_length": 25,
             "fetch_stash_count": true,
             "fetch_status": true,
-            "fetch_upstream_icon": true,
-            "fetch_worktree_count": true
+            "fetch_upstream_icon": true
           },
-          "style": "diamond",
           "template": " {{ .UpstreamIcon }}{{ .HEAD }}{{if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if gt .StashCount 0 }} \ueb4b {{ .StashCount }}{{ end }} ",
+          "trailing_diamond": "\ue0b4",
           "type": "git"
         }
       ],
@@ -44,33 +77,62 @@
       "alignment": "right",
       "segments": [
         {
-          "foreground": "#a9ffb4",
-          "style": "plain",
-          "type": "text"
+          "foreground": "#81ff91",
+          "style": "diamond",
+          "template": "<#cc7eda> \u007C </><#7eb8da>RAM:</> {{ (div ((sub .PhysicalTotalMemory .PhysicalFreeMemory)|float64) 1073741824.0) }}/{{ (div .PhysicalTotalMemory 1073741824.0) }}GB",
+          "type": "sysinfo"
         },
         {
-          "foreground": "#a9ffb4",
+          "foreground": "#81ff91",
           "properties": {
-            "style": "dallas",
-            "threshold": 0
+            "fetch_version": true
+          },
+          "style": "powerline",
+          "template": "<#cc7eda> \u007C </><#7eb8da>\ue718</> {{ if .PackageManagerIcon }}{{ .PackageManagerIcon }} {{ end }}{{ .Full }}",
+          "type": "node"
+        },
+        {
+          "type": "php",
+          "style": "powerline",
+          "foreground": "#81ff91",
+          "template": "<#cc7eda> \u007C </><#7eb8da>\ue73d</> {{ .Full }}"
+        },
+        {
+          "type": "npm",
+          "style": "powerline",
+          "foreground": "#81ff91",
+          "template": "<#cc7eda> \u007C </><#7eb8da>\ue71e </> {{ .Full }}"
+        },
+        {
+          "type": "sysinfo",
+          "style": "powerline",
+          "foreground": "#81ff91",
+          "template": "<> </>"
+        },
+        {
+          "background": "#cecece",
+          "foreground": "#4b4b4b",
+          "leading_diamond": "\ue0b2",
+          "trailing_diamond": "\ue0b0",
+          "properties": {
+            "style": "austin",
+            "threshold": 150
           },
           "style": "diamond",
-          "template": " {{ .FormattedMs }}s <#ffffff>\ue601</>",
+          "template": "⌛  {{ .FormattedMs }} ",
           "type": "executiontime"
         },
         {
+          "background": "#cecece",
+          "foreground": "#4b4b4b",
+          "leading_diamond": "\ue0b2",
           "properties": {
-            "root_icon": "\uf292 "
+            "time_format": "15:04:05"
           },
           "style": "diamond",
-          "template": " \uf0e7 ",
-          "type": "root"
-        },
-        {
-          "foreground": "#94ffa2",
-          "style": "diamond",
-          "template": " <#ffffff>MEM:</> {{ round .PhysicalPercentUsed .Precision }}% ({{ (div ((sub .PhysicalTotalMemory .PhysicalFreeMemory)|float64) 1073741824.0) }}/{{ (div .PhysicalTotalMemory 1073741824.0) }}GB)",
-          "type": "sysinfo"
+          "template": "⏰  {{ .CurrentDate | date .Format }} ",
+          "trailing_diamond": "\ue0b0",
+          "type": "time"
         }
       ],
       "type": "prompt"
@@ -80,38 +142,15 @@
       "newline": true,
       "segments": [
         {
-          "foreground": "#ffafd2",
-          "leading_diamond": "<#00c7fc> \ue285 </><#ffafd2>{</>",
-          "properties": {
-            "folder_icon": "\uf07b",
-            "folder_separator_icon": " \uebcb ",
-            "home_icon": "home",
-            "style": "agnoster_full"
-          },
-          "style": "diamond",
-          "template": " \ue5ff {{ .Path }} ",
-          "trailing_diamond": "<#ffafd2>}</>",
-          "type": "path"
-        },
-        {
-          "foreground": "#A9FFB4",
-          "foreground_templates": ["{{ if gt .Code 0 }}#ef5350{{ end }}"],
-          "properties": {
-            "always_enabled": true
-          },
+          "foreground": "#0c7bbb",
           "style": "plain",
-          "template": " \ue286 ",
-          "type": "status"
+          "template": "\u2570\u2500",
+          "type": "text"
         }
       ],
       "type": "prompt"
     }
   ],
-  "console_title_template": "{{ .Folder }}",
-  "transient_prompt": {
-    "background": "transparent",
-    "foreground": "#FEF5ED",
-    "template": "\ue285 "
-  },
+  "final_space": true,
   "version": 2
 }
