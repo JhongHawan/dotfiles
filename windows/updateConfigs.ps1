@@ -1,5 +1,5 @@
 # Paths
-$sourceFile = "$HOME\workspace\Dotfiles\windows\.config\powershell\brian.omp.json"
+$sourceFile = "$HOME\workspace\Dotfiles\windows\brian.omp.json"
 $destFile = "$HOME\.config\powershell\brian.omp.json"
 $backupDir = "$HOME\workspace\Dotfiles\backup\windows"
 
@@ -9,7 +9,7 @@ if (-not (Test-Path $backupDir)) {
     New-Item -ItemType Directory -Path $backupDir -Force
 }
 
-# Backup the current destination file if it exists
+# Backup the destination file if it exists
 if (Test-Path $destFile) {
     $timestamp = Get-Date -Format 'yyyyMMdd_HHmmss'
     $backupFile = Join-Path $backupDir "brian.omp.$timestamp.json"
@@ -20,12 +20,21 @@ if (Test-Path $destFile) {
     }
 }
 
-# Check if the destination is a symlink
+# Check if the destination exists
 $destExists = Test-Path $destFile
-$isSymlink = $destExists -and ((Get-Item $destFile).Attributes -band [System.IO.FileAttributes]::ReparsePoint)
+$isSymlink = $false
 
-if (-not $isSymlink) {
-    Write-Host "Creating symlink from $sourceFile to $destFile..."
+# If the destination exists, check if it's a symlink
+if ($destExists) {
+    $item = Get-Item $destFile
+    if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+        $isSymlink = $true
+    }
+}
+
+# Handle the different scenarios
+if (-not $destExists) {
+    Write-Host "Destination file not found. Creating symlink from $sourceFile to $destFile..."
     try {
         New-Item -ItemType SymbolicLink -Path $destFile -Target $sourceFile -Force
         Write-Host "Symlink created successfully!"
@@ -34,9 +43,12 @@ if (-not $isSymlink) {
         Write-Warning "Symlink creation failed. Falling back to copying the file."
         Copy-Item $sourceFile $destFile -Force
     }
+}
+elseif (-not $isSymlink) {
+    Write-Host "Destination exists but is not a symlink. No changes made."
 } 
 else {
-    Write-Host "Symlink or valid file already exists at $destFile. No changes made."
+    Write-Host "Symlink already exists. No changes made."
 }
 
 Write-Host "Update process completed!"
