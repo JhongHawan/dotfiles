@@ -14,23 +14,21 @@ if (Test-Path $destFile) {
     $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
     $backupFile = Join-Path $backupDir "brian.omp.$timestamp.json"
     Write-Host "Backing up current file to $backupFile..."
-    Copy-Item $destFile $backupFile
+    Copy-Item $destFile $backupFile -Force
 }
 
-# Overwrite copy or create a symlink
+# Try to create a symlink, fallback to copy if symlink fails
 try {
     if (Test-Path $destFile) {
         Write-Host "Removing existing file at $destFile..."
         Remove-Item $destFile -Force
     }
 
-    # Option: Use a symlink (if supported)
-    Write-Host "Creating symlink to $sourceFile at $destFile..."
-    New-Item -ItemType SymbolicLink -Path $destFile -Target $sourceFile -Force
+    Write-Host "Creating a hard symlink (or junction) to $sourceFile..."
+    New-Item -ItemType HardLink -Path $destFile -Target $sourceFile
 }
 catch {
-    Write-Host "Symlink creation failed. Falling back to copy."
-    Write-Host "Copying $sourceFile to $destFile..."
+    Write-Warning "Symlink creation failed. Falling back to copying the file."
     Copy-Item $sourceFile $destFile -Force
 }
 
