@@ -1,52 +1,106 @@
 # Paths
-$sourceFile = "$HOME\workspace\Dotfiles\windows\brian.omp.json"
-$destFile = "$HOME\.config\powershell\brian.omp.json"
-$backupDir = "$HOME\workspace\Dotfiles\backup\windows"
+$backupDir = "$HOME\workspace\Dotfiles\backup\windows\.config"
+$sourceDir = "$HOME\workspace\Dotfiles\windows\.config"
+$destDir = "$HOME\.config"
 
-# Ensure the backup directory exists
-if (-not (Test-Path $backupDir)) {
-    Write-Host "Creating backup directory at $backupDir..."
-    New-Item -ItemType Directory -Path $backupDir -Force
+# Helper function to log messages with timestamps
+function Log {
+    param ([string]$message)
+    $timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+    Write-Host "[$timestamp] $message"
 }
 
-# Backup the destination file if it exists
-if (Test-Path $destFile) {
+# Create a directory if it doesn't exist
+function Ensure-Directory {
+    param ([string]$path, [string]$name)
+    if (-not (Test-Path $path)) {
+        Log "Creating $name directory at $path..."
+        New-Item -ItemType Directory -Path $path -Force
+    } else {
+        Log "$name directory already exists. Skipping creation."
+    }
+}
+
+# Backup a file or folder with a timestamped name
+function Backup-Item {
+    param ([string]$item, [string]$backupDir)
     $timestamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $backupFile = Join-Path $backupDir "brian.omp.$timestamp.json"
+    $backupName = ($item.Name -replace '\.', ".$timestamp.")
+    $backupPath = Join-Path $backupDir $backupName
 
-    if (-not (Test-Path $backupFile)) {
-        Write-Host "Backing up current file to $backupFile..."
-        Copy-Item $destFile $backupFile -Force
+    if (-not (Test-Path $backupPath)) {
+        Log "Backing up $($item.FullName) to $backupPath..."
+        Copy-Item $item.FullName $backupPath -Recurse -Force
+    } else {
+        Log "Backup for $($item.Name) already exists. Skipping backup."
     }
 }
 
-# Check if the destination exists
-$destExists = Test-Path $destFile
-$isSymlink = $false
-
-# If the destination exists, check if it's a symlink
-if ($destExists) {
-    $item = Get-Item $destFile
-    if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
-        $isSymlink = $true
+# Check if a symlink exists and points to the correct source
+function Is-SymlinkValid {
+    param ([string]$destPath, [string]$sourcePath)
+    if (Test-Path $destPath) {
+        $item = Get-Item $destPath
+        if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+            $targetPath = [System.IO.Directory]::GetLinkTarget($item.FullName)
+            return ($targetPath -eq $sourcePath)
+        }
     }
+    return $false
 }
 
-# Handle the different scenarios
-if (-not $destExists -or ($destExists -and -not $isSymlink)) {
-    Write-Host "Destination file not found or not a symlink. Creating symlink from $sourceFile to $destFile..."
+# Create a symlink or fall back to copying if symlink fails
+function Create-SymlinkOrCopy {
+    param ([string]$sourcePath, [string]$destPath, [bool]$isDirectory)
+
+    if (Is-SymlinkValid $destPath $sourcePath) {
+        Log "Symlink already exists and is valid: $destPath -> $sourcePath. Skipping."
+        return
+    }
+
     try {
-        New-Item -ItemType SymbolicLink -Path $destFile -Target $sourceFile -Force
-        Write-Host "Symlink created successfully!"
+        $itemType = if ($isDirectory) { "SymbolicLink" } else { "File" }
+        Log "Creating $itemType from $sourcePath to $destPath..."
+        New-Item -ItemType SymbolicLink -Path $destPath -Target $sourcePath -Force
+        Log "Symlink created successfully: $destPath -> $sourcePath"
     }
     catch {
-        Write-Warning "Symlink creation failed. Falling back to copying the file."
-        Copy-Item $sourceFile $destFile -Force
+        Log "Symlink creation failed: $($_.Exception.Message). Copying instead."
+        Copy-Item $sourcePath $destPath -Recurse -Force
+        if (Test-Path $destPath) {
+            Log "Item copied successfully: $destPath"
+        } else {
+            Log "Failed to copy $sourcePath to $destPath."
+        }
     }
 }
-else {
-    Write-Host "Symlink already exists. No changes made."
+
+# Main script logic
+# Log a message in green and add a new line
+Write-Host "`n[INFO]`nUpdate Config is now running..." -ForegroundColor Green
+
+Ensure-Directory $backupDir "Backup"
+Ensure-Directory $destDir "Destination"
+
+$items = Get-ChildItem -Path $sourceDir
+if ($items.Count -eq 0) {
+    Log "No items found in the source directory: $sourceDir"
+    exit 1
+} else {
+    Log "Found $($items.Count) items in the source directory:"
+    $items | ForEach-Object { Log " - $_.Name" }
 }
 
-Write-Host "Update process completed!"
+foreach ($item in $items) {
+    $sourcePath = $item.FullName
+    $destPath = Join-Path $destDir $item.Name
 
+    if (Test-Path $destPath) {
+        Backup-Item $item $backupDir
+    }
+
+    $isDirectory = $item.PSIsContainer
+    Create-SymlinkOrCopy $sourcePath $destPath $isDirectory
+}
+
+Log "Update process completed!"
