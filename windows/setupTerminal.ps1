@@ -68,6 +68,8 @@ function Install-PSModule {
 
 # Install Git
 Install-WingetPackage "Git" "Git.Git"
+git config --global core.sshCommand "C:/Windows/System32/OpenSSH/ssh.exe"
+git config --global push.autoSetupRemote true
 
 # Install Neovim
 Install-WingetPackage "Neovim" "Neovim.Neovim"
