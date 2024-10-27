@@ -20,7 +20,7 @@ try {
     # Log a message in green and add a new line
     Write-Host "`n[INFO]`nSetup Profile is now running..." -ForegroundColor Green
 
-    $userProfileLine = 'Import-Module "$env:USERPROFILE\.config\powershell\user_profile.ps1"'
+    $userProfileLine = '. $env:USERPROFILE\.config\powershell\user_profile.ps1'
     
     Log "Checking if user profile line exists in the current host profile..."
     
